@@ -61,7 +61,7 @@ test("pedido_criar: grava valor do servidor, aceite com a hora do servidor e res
   assert.match(codigo, /^FW[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/, "código curto para a pessoa anotar");
   assert.match(inserido(chamadas).q, /'aguardando_pagamento'/);
   assert.doesNotMatch(inserido(chamadas).q.split("values")[0], /metodo/, "o meio fica vazio até a pessoa escolher");
-  assert.deepEqual([email, tipo, valor], ["a@x.com", "inicial", 999]);
+  assert.deepEqual([email, tipo, valor], ["a@x.com", "inicial", 499]);
   assert.deepEqual(JSON.parse(aceite), { versao: TERMO_VERSAO, hash: montarTermo().hash, aceito_em: AGORA.toISOString(), ip: "203.0.113.7", user_agent: "teste" });
   assert.equal(JSON.parse(resp).consentimentos.fotos, AGORA.toISOString());
   assert.deepEqual(JSON.parse(fotos), b.fotos);

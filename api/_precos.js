@@ -2,7 +2,7 @@
 import { termoFaltando } from "./_termo.js";
 
 // Centavos. Preço único, qualquer que seja o meio: o checkout do InfinitePay não deixa travar o link no Pix.
-export const PRECOS = { inicial: 999, mensalidade: 999, novo_treino: 499 };
+export const PRECOS = { inicial: 499, mensalidade: 999, novo_treino: 499 };
 export const ABERTOS = ["aguardando_pagamento", "aguardando_confirmacao", "pago", "gerando"];
 // Liga os pedidos de treino com IA (inicial e novo treino). Só "1" vale, e só com o termo completo (variáveis TERMO_*).
 // Desligado, admin continua podendo pedir para testar (se o termo estiver completo); renovar e ver um treino de IA
@@ -13,6 +13,9 @@ const OITO_SEMANAS = 56 * 864e5;
 
 export const tipoValido = (t) => typeof t === "string" && Object.hasOwn(PRECOS, t);
 export const precoDe = (tipo) => (tipoValido(tipo) ? PRECOS[tipo] : undefined);
+// Cobrança e conferência usam o valor GRAVADO no pedido (pedido antigo de 9,99 continua 9,99 depois de a tabela mudar);
+// a tabela só entra se o pedido não tiver um valor válido.
+export const valorDoPedido = (p) => (Number.isSafeInteger(p.valor) && p.valor > 0 ? p.valor : precoDe(p.tipo));
 // Um link do InfinitePay por pedido; Pix ou cartão a pessoa escolhe na página do checkout.
 export const pagamentoDisponivel = () => !!(process.env.INFINITEPAY_HANDLE && process.env.SITE_URL);
 const planoIA = (u) => (u && u.dados && u.dados.plano && u.dados.plano.origem === "ia" ? u.dados.plano : null);

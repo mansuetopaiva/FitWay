@@ -4,7 +4,7 @@
 
 A pessoa pede um treino personalizado. Preenche um formulário em etapas, o pedido fica "aguardando pagamento", o admin confirma o pagamento e a IA monta um plano de 8 semanas com fases.
 
-- **Pedido inicial:** R$ 9,99; dá 30 dias de acesso.
+- **Pedido inicial:** R$ 4,99 (antes de 03/12/2026: R$ 9,99); dá 30 dias de acesso.
 - **Mensalidade:** R$ 9,99 por mês; mantém o treino visível.
 - **Novo treino:** R$ 4,99, depois de 8 semanas com o plano atual e com acesso ativo.
 - **Acesso vencido:** o treino da IA some da aba Treinos, mas continua guardado. Check-ins, ranking e cargas seguem normais.
@@ -47,7 +47,7 @@ test/precos.test.js, test/pedido.test.js, test/ia.test.js   NOVOS
 
 ### Preços e regras (`api/_precos.js`)
 
-- `PRECOS = { inicial: 999, mensalidade: 999, novo_treino: 499 }` (centavos).
+- `PRECOS = { inicial: 499, mensalidade: 999, novo_treino: 499 }` (centavos).
 - `podePedir(tipo, u, agora, pedidoAberto)` devolve `{ ok }` ou `{ erro }`.
   - **inicial:** a conta não tem plano de IA.
   - **mensalidade:** a conta tem plano de IA, ativo ou vencido.

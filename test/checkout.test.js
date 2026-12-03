@@ -147,11 +147,11 @@ function sqlUsuario(pedido, extra = () => []) {
   };
   return { sql, chamadas };
 }
-const pend = (o = {}) => ({ id: "p1", tipo: "inicial", status: "aguardando_pagamento", metodo: null, valor: 999, codigo: "FWABCDEF", mensagem_usuario: null, checkout_url: null, ...o });
+const pend = (o = {}) => ({ id: "p1", tipo: "inicial", status: "aguardando_pagamento", metodo: null, valor: 499, codigo: "FWABCDEF", mensagem_usuario: null, checkout_url: null, ...o });
 
 test("pagar: cria um link com o preço único do tipo e guarda; o 2º clique reaproveita o link", async () => {
-  for (const [tipo, preco] of [["inicial", 999], ["mensalidade", 999], ["novo_treino", 499]]) {
-    const s = sqlUsuario(pend({ tipo })), f = fetchFalso({ json: { url: "https://checkout.infinitepay.io/exemplo/abc" } });
+  for (const [tipo, preco] of [["inicial", 499], ["mensalidade", 999], ["novo_treino", 499]]) {
+    const s = sqlUsuario(pend({ tipo, valor: preco })), f = fetchFalso({ json: { url: "https://checkout.infinitepay.io/exemplo/abc" } });
     const r = await acaoPagamento(s.sql, u, { acao: "pagar", id: "p1", metodo: "cartao", valor: 1 }, { fetch: f.fetch });
     assert.equal(r.status, 200, tipo);
     assert.equal(r.corpo.url, "https://checkout.infinitepay.io/exemplo/abc");
@@ -170,6 +170,17 @@ test("pagar: cria um link com o preço único do tipo e guarda; o 2º clique rea
   const corrida = sqlUsuario(pend(), (q) => (q.startsWith("update pedidos set checkout_url") ? [{ checkout_url: "https://checkout.infinitepay.io/exemplo/primeiro", checkout_url_pix: null }] : []));
   const r2 = await acaoPagamento(corrida.sql, u, { acao: "pagar", id: "p1" }, { fetch: fetchFalso({ json: { url: "https://checkout.infinitepay.io/exemplo/segundo" } }).fetch });
   assert.equal(r2.corpo.url, "https://checkout.infinitepay.io/exemplo/primeiro", "o segundo clique recebe o link que ficou gravado");
+});
+
+test("pagar: pedido antigo pendente de 9,99 é cobrado a 9,99 (o valor gravado vale, não a tabela nova); o novo, a 4,99", async () => {
+  for (const [valor, esperado] of [[999, 999], [499, 499]]) {
+    const s = sqlUsuario(pend({ valor })), f = fetchFalso({ json: { url: "https://checkout.infinitepay.io/exemplo/abc" } });
+    assert.equal((await acaoPagamento(s.sql, u, { acao: "pagar", id: "p1" }, { fetch: f.fetch })).status, 200);
+    assert.equal(f.chamadas[0].corpo.items[0].price, esperado);
+    assert.equal(s.chamadas.find((x) => x.q.startsWith("update pedidos set valor")).valores[0], esperado, "não regrava com o preço da tabela");
+  }
+  const r = await acaoPagamento(sqlUsuario(pend({ valor: 999 })).sql, u, { acao: "pagamento", id: "p1" }, { fetch: fetchFalso(pago()).fetch });
+  assert.equal(r.corpo.valor, 999, "a tela mostra o valor gravado");
 });
 
 test("pagar: resposta sem URL válida, erro de rede ou sem variáveis dá Pagamento indisponível", async () => {
@@ -250,9 +261,9 @@ test("confirmarPagamento: qualquer meio vale; grava o capture_method real e o va
 test("confirmarPagamento: mínimo = preço do tipo; pago >= valor do link; abaixo disso é recusado e registrado para devolver (links antigos de 11,99 incluídos)", async () => {
   const casos = [
     // [tipo, amount (valor do link pago), paid_amount, resultado]
-    ["inicial", 999, 999, "pago"], ["inicial", 998, 998, "recusado"], ["inicial", 100, 999, "recusado"], ["inicial", 999, 998, "recusado"],
-    ["inicial", 1199, 1199, "pago"], ["inicial", 1199, 999, "recusado"], ["inicial", 1199, 1198, "recusado"], // link antigo do cartão
-    ["inicial", undefined, 998, "recusado"], ["inicial", undefined, 1500, "recusado"], // sem amount: não se sabe o valor do link
+    ["inicial", 499, 499, "pago"], ["inicial", 498, 498, "recusado"], ["inicial", 100, 499, "recusado"], ["inicial", 499, 498, "recusado"],
+    ["inicial", 1199, 1199, "pago"], ["inicial", 1199, 499, "recusado"], ["inicial", 1199, 1198, "recusado"], // link antigo do cartão
+    ["inicial", undefined, 498, "recusado"], ["inicial", undefined, 1500, "recusado"], // sem amount: não se sabe o valor do link
     ["novo_treino", 499, 499, "pago"], ["novo_treino", 499, 498, "recusado"], ["novo_treino", 498, 498, "recusado"], ["novo_treino", 599, 599, "pago"],
     ["mensalidade", 999, 999, "pago"],
   ];
@@ -266,6 +277,22 @@ test("confirmarPagamento: mínimo = preço do tipo; pago >= valor do link; abaix
       assert.ok(l, `${nome}: dinheiro recebido fica registrado`);
       assert.ok(l.valores.includes("valor_menor") && l.valores.includes(paid_amount), nome);
     }
+  }
+});
+
+test("confirmarPagamento: compara com o valor GRAVADO no pedido, não com a tabela (9,99 antigo × 4,99 novo)", async () => {
+  const casos = [
+    // [valor gravado, amount, paid_amount, resultado]
+    [999, 999, 999, "pago"], [999, 499, 499, "recusado"], [999, 998, 998, "recusado"], // pedido antigo: 4,99 não paga um pedido de 9,99
+    [499, 499, 499, "pago"], [499, 498, 498, "recusado"], [499, 100, 999, "recusado"], [499, 999, 999, "pago"], // o link de 9,99 antigo cobre o pedido novo
+    [499, 499, 498, "recusado"],
+  ];
+  for (const [valor, amount, paid_amount, esperado] of casos) {
+    const s = sqlFalso({ pedido: { tipo: "inicial", valor } });
+    const nome = `gravado ${valor}, link ${amount}, pago ${paid_amount}`;
+    assert.equal(await confirmarPagamento(s.sql, ref, { fetch: fetchFalso(pago({ amount, paid_amount })).fetch }), esperado, nome);
+    assert.equal(aplicou(s), esperado === "pago", nome);
+    if (esperado === "recusado") assert.ok(sobrou(s) && sobrou(s).valores.includes("valor_menor"), `${nome}: registrado para devolver`);
   }
 });
 

@@ -38,7 +38,7 @@ Documentação do Checkout InfinitePay (https://www.infinitepay.io/checkout-docu
 ### Preços e meios (`api/_precos.js`)
 
 ```js
-PRECOS = { inicial: 999, mensalidade: 999, novo_treino: 499 } // centavos, qualquer que seja o meio
+PRECOS = { inicial: 499, mensalidade: 999, novo_treino: 499 } // centavos, qualquer que seja o meio
 pagamentoDisponivel()  // INFINITEPAY_HANDLE e SITE_URL
 precoDe(tipo)          // centavos ou undefined
 ```
@@ -59,10 +59,10 @@ e o valor `aguardando_confirmacao` do `check`. A limpeza de 90 dias continua apa
 
 ### Ações do usuário (`api/app.js`, lógica em `api/_pagamento.js`)
 
-- **`pagamento { id }`:** só pedido da própria conta. Devolve `{ pedido: { id, tipo, status, metodo, valor }, valor: PRECOS[tipo], disponivel }`.
+- **`pagamento { id }`:** só pedido da própria conta. Devolve `{ pedido: { id, tipo, status, metodo, valor }, valor: valor gravado no pedido, disponivel }`.
 - **`pagar { id }`** (um `metodo` no corpo é ignorado):
   - só pedido da própria conta, em `aguardando_pagamento`, com `pagamentoDisponivel()`;
-  - grava `valor = PRECOS[tipo]` num UPDATE condicional (`status = 'aguardando_pagamento'`);
+  - regrava o `valor` já gravado no pedido (nunca o da tabela) num UPDATE condicional (`status = 'aguardando_pagamento'`);
   - se o pedido já tem link (`checkout_url`, ou o `checkout_url_pix` de um pedido antigo), devolve o mesmo sem chamar o InfinitePay;
   - senão chama `/links` com o preço do tipo e `order_nsu = id`, grava em `checkout_url` com `coalesce` (dois cliques: fica o primeiro);
   - resposta sem URL `https://…infinitepay.io/` válida, erro de rede ou 4xx/5xx → 502 "Pagamento indisponível no momento.".
@@ -82,7 +82,7 @@ e o valor `aguardando_confirmacao` do `check`. A limpeza de 90 dias continua apa
    - reconhecido: guarda o par em `checkout_ref` (para o admin verificar de novo); `paid !== true` → "recusado";
 5. pedido já fechado e pago de verdade → **"sobra"**: um `admin_log` `cartao_sem_pedido` (motivo `pedido_fechado`) por
    `transaction_nsu` (um 2º pagamento no mesmo link também conta), e o resumo do admin avisa para devolver;
-6. **valor:** `base` = `PRECOS[tipo]` (vale também para os links antigos de Pix e de cartão). Exige `amount` (o valor do link pago) `≥ base` e `paid_amount ≥ max(base, amount)`. Sem `amount`, ou abaixo
+6. **valor:** `base` = `valor` gravado no pedido (a tabela só se faltar) (vale também para os links antigos de Pix e de cartão). Exige `amount` (o valor do link pago) `≥ base` e `paid_amount ≥ max(base, amount)`. Sem `amount`, ou abaixo
    disso → "recusado", **e o dinheiro fica registrado** no mesmo `admin_log` (motivo `valor_menor`) para devolver.
    **Não ligue o desconto do Pix nas configurações do checkout:** com ele, `paid_amount < amount` e todo Pix seria recusado;
 7. pagamento que já está no `admin_log` para devolução → "recusado": nunca confirma outro pedido depois (o admin pode já ter
@@ -132,7 +132,7 @@ O dinheiro é sempre devolvido pelo dono no app do InfinitePay; o app só regist
 
 ### Telas
 
-- **Pagamento** (depois de enviar o pedido, no Renovar e no "Pagar" do Perfil): um botão "Pagar R$ 9,99" (R$ 4,99 no novo treino),
+- **Pagamento** (depois de enviar o pedido, no Renovar e no "Pagar" do Perfil): um botão "Pagar R$ X" (X = o valor gravado no pedido),
   valor vindo do servidor, e a frase "Você escolhe Pix ou cartão na página segura da InfinitePay e volta para cá depois de pagar."
   O botão chama `pagar` e leva ao checkout (`location.href`).
 - **Volta do checkout:** o app lê `order_nsu`, `transaction_nsu` e `slug`, guarda no `sessionStorage`, limpa a URL com

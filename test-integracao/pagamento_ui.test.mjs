@@ -8,9 +8,9 @@ const { sql, chamar } = await abrir();
 
 test("um botão só, com o preço do tipo; sem a escolha de meio", async () => {
   const t = (await chamar({ acao: "criar", nome: "Ana", email: "ana@x.com", senha: "123456" })).token;
-  for (const [id, tipo, preco] of [["PA", "inicial", "R$ 9,99"], ["PB", "novo_treino", "R$ 4,99"]]) {
+  for (const [id, tipo, valor, preco] of [["PA", "inicial", 499, "R$ 4,99"], ["PB", "novo_treino", 499, "R$ 4,99"], ["PC0", "inicial", 999, "R$ 9,99"]]) { // PC0: pedido antigo, gravado a 9,99
     await sql`delete from pedidos`;
-    await sql`insert into pedidos (id, email, tipo, status, valor) values (${id}, 'ana@x.com', ${tipo}, 'aguardando_pagamento', 1)`;
+    await sql`insert into pedidos (id, email, tipo, status, valor) values (${id}, 'ana@x.com', ${tipo}, 'aguardando_pagamento', ${valor})`;
     const n = await navegador(chamar, { hash: "#/pagamento/" + id, token: t });
     await n.espera(() => n.$("[data-pagar]"));
     assert.equal(n.w.document.querySelectorAll("[data-pagar]").length, 1);

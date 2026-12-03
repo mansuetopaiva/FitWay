@@ -23,7 +23,7 @@ test("pagamento: só pedido da própria conta; devolve o preço único e se est�
   let s = sqlFalso(null);
   assert.equal((await acaoPagamento(s.sql, u, { acao: "pagamento", id: "p1" })).status, 404);
   assert.ok(s.chamadas[0].valores.includes("a@x.com"), "o select filtra pelo email da sessão");
-  s = sqlFalso(pend({ tipo: "novo_treino" }));
+  s = sqlFalso(pend({ tipo: "novo_treino", valor: 499 }));
   const r = await acaoPagamento(s.sql, u, { acao: "pagamento", id: "p1" });
   assert.equal(r.status, 200);
   assert.equal(r.corpo.valor, 499); assert.equal(r.corpo.disponivel, true);

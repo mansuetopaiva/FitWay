@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ABERTOS, PRECOS, precoDe, pagamentoDisponivel, podePedir, efeitoDoPagamento, acessoAtivo, planoVisivel } from "../api/_precos.js";
+import { ABERTOS, PRECOS, precoDe, valorDoPedido, pagamentoDisponivel, podePedir, efeitoDoPagamento, acessoAtivo, planoVisivel } from "../api/_precos.js";
 
 const AGORA = new Date("2026-11-15T12:00:00Z");
 const diasAtras = (n) => new Date(AGORA - n * 864e5).toISOString();
@@ -10,7 +10,7 @@ const ia = (criadoHa, acesso) => ({ acesso_ate: acesso, dados: { plano: { nome: 
 const pdf = (acesso) => ({ acesso_ate: acesso, dados: { plano: { nome: "P", treinos } } });
 
 test("PRECOS em centavos, um valor por tipo, qualquer que seja o meio", () => {
-  assert.deepEqual(PRECOS, { inicial: 999, mensalidade: 999, novo_treino: 499 });
+  assert.deepEqual(PRECOS, { inicial: 499, mensalidade: 999, novo_treino: 499 });
 });
 
 test("ABERTOS inclui aguardando_confirmacao (pedido antigo do Pix manual ainda bloqueia até o admin cancelar)", () => {
@@ -19,7 +19,8 @@ test("ABERTOS inclui aguardando_confirmacao (pedido antigo do Pix manual ainda b
 
 test("precoDe: tipo conhecido; o resto é undefined", () => {
   assert.equal(precoDe("novo_treino"), 499);
-  assert.equal(precoDe("inicial"), 999);
+  assert.equal(precoDe("inicial"), 499);
+  assert.equal(precoDe("mensalidade"), 999);
   for (const t of ["gratis", "toString", "__proto__", undefined, "pix"]) assert.equal(precoDe(t), undefined, String(t));
 });
 
@@ -92,4 +93,11 @@ test("planoVisivel: IA vencido some; PDF e admin ficam sempre", () => {
   assert.ok(planoVisivel(pdf(null), AGORA), "PDF sem acesso");
   assert.ok(planoVisivel({ acesso_ate: null, dados: { plano: { nome: "P", origem: "admin", treinos } } }, AGORA), "admin sem acesso");
   assert.equal(planoVisivel({ dados: {} }, AGORA), null);
+});
+
+test("valorDoPedido: o valor gravado no pedido vale (pedido antigo de 9,99 continua 9,99); sem valor válido, cai na tabela", () => {
+  assert.equal(valorDoPedido({ tipo: "inicial", valor: 999 }), 999);
+  assert.equal(valorDoPedido({ tipo: "inicial", valor: 499 }), 499);
+  for (const valor of [undefined, null, 0, -1, 9.5, "999"]) assert.equal(valorDoPedido({ tipo: "inicial", valor }), 499, String(valor));
+  assert.equal(valorDoPedido({ tipo: "toString", valor: null }), undefined);
 });
