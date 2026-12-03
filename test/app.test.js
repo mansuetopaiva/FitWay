@@ -193,7 +193,7 @@ test("pedido_status: devolve meio e código do pedido (sem a mensagem do Pix man
   chamadas.length = 0;
   const r = (await chamar({ acao: "pedido_status" })).corpo;
   assert.deepEqual(r.pedido, pedido);
-  assert.deepEqual(r.precos, { inicial: 499, mensalidade: 999, novo_treino: 499 });
+  assert.deepEqual(r.precos, { inicial: 499, mensalidade: 499, novo_treino: 499 });
   assert.match(chamadas.find((c) => c.q.includes("left join lateral")).q, /order by status = any\(\?\) desc/, "pedido aberto (inclui aguardando_confirmacao) vem primeiro");
 });
 

@@ -73,7 +73,7 @@ test("pedido_criar: mensalidade não exige termo nem formulário; novo_treino ex
   let s = sqlFalso(semAberto);
   const m = await criarPedido(s.sql, comIA, { tipo: "mensalidade" }, H, AGORA);
   assert.equal(m.status, 200);
-  assert.deepEqual(inserido(s.chamadas).valores.slice(3).filter((_, i) => i !== 1), [999, null, null, null], "valor do Pix provisório, sem formulário");
+  assert.deepEqual(inserido(s.chamadas).valores.slice(3).filter((_, i) => i !== 1), [499, null, null, null], "valor do Pix provisório, sem formulário");
   s = sqlFalso(semAberto);
   assert.equal((await criarPedido(s.sql, comIA, { tipo: "novo_treino", respostas: respostas() }, H, AGORA)).status, 400, "sem termo");
   s = sqlFalso(semAberto);

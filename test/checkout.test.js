@@ -150,7 +150,7 @@ function sqlUsuario(pedido, extra = () => []) {
 const pend = (o = {}) => ({ id: "p1", tipo: "inicial", status: "aguardando_pagamento", metodo: null, valor: 499, codigo: "FWABCDEF", mensagem_usuario: null, checkout_url: null, ...o });
 
 test("pagar: cria um link com o preço único do tipo e guarda; o 2º clique reaproveita o link", async () => {
-  for (const [tipo, preco] of [["inicial", 499], ["mensalidade", 999], ["novo_treino", 499]]) {
+  for (const [tipo, preco] of [["inicial", 499], ["mensalidade", 499], ["novo_treino", 499]]) {
     const s = sqlUsuario(pend({ tipo, valor: preco })), f = fetchFalso({ json: { url: "https://checkout.infinitepay.io/exemplo/abc" } });
     const r = await acaoPagamento(s.sql, u, { acao: "pagar", id: "p1", metodo: "cartao", valor: 1 }, { fetch: f.fetch });
     assert.equal(r.status, 200, tipo);
@@ -265,7 +265,7 @@ test("confirmarPagamento: mínimo = preço do tipo; pago >= valor do link; abaix
     ["inicial", 1199, 1199, "pago"], ["inicial", 1199, 499, "recusado"], ["inicial", 1199, 1198, "recusado"], // link antigo do cartão
     ["inicial", undefined, 498, "recusado"], ["inicial", undefined, 1500, "recusado"], // sem amount: não se sabe o valor do link
     ["novo_treino", 499, 499, "pago"], ["novo_treino", 499, 498, "recusado"], ["novo_treino", 498, 498, "recusado"], ["novo_treino", 599, 599, "pago"],
-    ["mensalidade", 999, 999, "pago"],
+    ["mensalidade", 499, 499, "pago"], ["mensalidade", 498, 498, "recusado"],
   ];
   for (const [tipo, amount, paid_amount, esperado] of casos) {
     const s = sqlFalso({ pedido: { tipo } });

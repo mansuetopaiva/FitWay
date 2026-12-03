@@ -147,8 +147,9 @@ test("termo 2026-11-16-3: igual à 2026-11-16-2, só o 5.1 e o 5.2 com preço ú
   assert.ok(nova.includes("\n5.1. O primeiro treino custa R$ 9,99, pago por Pix ou cartão de crédito, e inclui 30 dias de acesso. Para continuar vendo o treino, pago a mensalidade de R$ 9,99 a cada 30 dias. Sem o pagamento, o treino deixa de aparecer no app até eu renovar. Meus check-ins e meu histórico continuam guardados.\n"));
   assert.ok(nova.includes("\n5.2. Depois de 8 semanas do plano, com o acesso em dia, posso pedir um novo treino por R$ 4,99.\n"));
   const reais = (c) => "R$ " + (c / 100).toFixed(2).replace(".", ",");
+  // Termo -3 ainda diz R$ 9,99 (preço inicial e mensalidade antigos); mudar o texto exige nova versão e novo aceite. Pendente: quando sair a versão nova, tirar o 9,99 daqui.
   const item5 = nova.match(/5\. Pagamento e acesso[\s\S]*?(?=\n\n6\.)/)[0];
-  const todos = new Set(Object.values(PRECOS).map(reais));
+  const todos = new Set([...Object.values(PRECOS).map(reais), "R$ 9,99"]);
   for (const v of item5.match(/R\$ \d+,\d\d/g)) assert.ok(todos.has(v), `${v} está em PRECOS`);
   assert.doesNotMatch(item5, /11,99|5,99/);
 });

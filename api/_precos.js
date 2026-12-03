@@ -2,7 +2,7 @@
 import { termoFaltando } from "./_termo.js";
 
 // Centavos. Preço único, qualquer que seja o meio: o checkout do InfinitePay não deixa travar o link no Pix.
-export const PRECOS = { inicial: 499, mensalidade: 999, novo_treino: 499 };
+export const PRECOS = { inicial: 499, mensalidade: 499, novo_treino: 499 };
 export const ABERTOS = ["aguardando_pagamento", "aguardando_confirmacao", "pago", "gerando"];
 // Liga os pedidos de treino com IA (inicial e novo treino). Só "1" vale, e só com o termo completo (variáveis TERMO_*).
 // Desligado, admin continua podendo pedir para testar (se o termo estiver completo); renovar e ver um treino de IA

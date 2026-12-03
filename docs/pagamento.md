@@ -38,7 +38,7 @@ Documentação do Checkout InfinitePay (https://www.infinitepay.io/checkout-docu
 ### Preços e meios (`api/_precos.js`)
 
 ```js
-PRECOS = { inicial: 499, mensalidade: 999, novo_treino: 499 } // centavos, qualquer que seja o meio
+PRECOS = { inicial: 499, mensalidade: 499, novo_treino: 499 } // centavos, qualquer que seja o meio
 pagamentoDisponivel()  // INFINITEPAY_HANDLE e SITE_URL
 precoDe(tipo)          // centavos ou undefined
 ```

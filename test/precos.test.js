@@ -10,7 +10,7 @@ const ia = (criadoHa, acesso) => ({ acesso_ate: acesso, dados: { plano: { nome: 
 const pdf = (acesso) => ({ acesso_ate: acesso, dados: { plano: { nome: "P", treinos } } });
 
 test("PRECOS em centavos, um valor por tipo, qualquer que seja o meio", () => {
-  assert.deepEqual(PRECOS, { inicial: 499, mensalidade: 999, novo_treino: 499 });
+  assert.deepEqual(PRECOS, { inicial: 499, mensalidade: 499, novo_treino: 499 });
 });
 
 test("ABERTOS inclui aguardando_confirmacao (pedido antigo do Pix manual ainda bloqueia até o admin cancelar)", () => {
@@ -20,7 +20,7 @@ test("ABERTOS inclui aguardando_confirmacao (pedido antigo do Pix manual ainda b
 test("precoDe: tipo conhecido; o resto é undefined", () => {
   assert.equal(precoDe("novo_treino"), 499);
   assert.equal(precoDe("inicial"), 499);
-  assert.equal(precoDe("mensalidade"), 999);
+  assert.equal(precoDe("mensalidade"), 499);
   for (const t of ["gratis", "toString", "__proto__", undefined, "pix"]) assert.equal(precoDe(t), undefined, String(t));
 });
 

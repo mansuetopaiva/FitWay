@@ -114,7 +114,7 @@ a IA monta um plano de 8 semanas, que aparece na aba Treinos com o cartão "Como
 | Pedido | Preço (Pix ou cartão) | O que libera |
 |---|---|---|
 | Treino inicial | R$ 4,99 (pedidos feitos antes de 03/12/2026 mantêm R$ 9,99) | 30 dias de acesso e o treino |
-| Mensalidade | R$ 9,99 | +30 dias de acesso (a partir do fim do acesso atual) |
+| Mensalidade | R$ 4,99 (pedidos antigos mantêm R$ 9,99) | +30 dias de acesso (a partir do fim do acesso atual) |
 | Novo treino | R$ 4,99 | um plano novo; só depois de 8 semanas do atual e com acesso ativo |
 
 Os preços ficam em `api/_precos.js`. Regras de saúde: qualquer "Sim" no PAR-Q exige a caixa de liberação médica (o servidor confere),
@@ -158,7 +158,7 @@ se falhar, o pedido tenta mais uma vez e, na segunda falha, fica como **Erro** p
 
 ## Pagamento
 
-Spec: [docs/pagamento.md](docs/pagamento.md). Preço único, qualquer que seja o meio: treino R$ 4,99 (pedidos antigos mantêm o valor gravado), mensalidade R$ 9,99 e novo
+Spec: [docs/pagamento.md](docs/pagamento.md). Preço único, qualquer que seja o meio: treino R$ 4,99 (pedidos antigos mantêm o valor gravado), mensalidade R$ 4,99 e novo
 treino R$ 4,99 (`PRECOS` em `api/_precos.js`). Depois de enviar o pedido (ou tocar em **Pagar** no Perfil), a pessoa toca em
 **Pagar R$ 4,99** e escolhe Pix ou cartão na página do checkout do InfinitePay. O pagamento é confirmado automaticamente: na volta para o app, pelo webhook `/api/infinitepay` ou pelo **Verificar no InfinitePay** do painel. Em todos os
 casos o servidor pergunta ao InfinitePay (`payment_check`) se o pagamento existe e de quanto foi: o que chega no navegador ou no
