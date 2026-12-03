@@ -149,7 +149,7 @@ const medir = () => {
     if (!r.width || st.visibility === "hidden" || e.closest("[hidden], .sr") || +st.opacity === 0) continue;
     const fundo = fundoDe(e), cor = mistura(rgba(st.color), fundo), a = lum(cor), b = lum(fundo);
     const razao = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), px = parseFloat(st.fontSize), grande = px >= 24 || (px >= 18.66 && +st.fontWeight >= 700);
-    if (razao < (grande ? 3 : 4.5) && !e.matches(":disabled, [disabled]")) contraste.push(`${(e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)} ${razao.toFixed(2)}`);
+    if (razao < (grande ? 3 : 4.5)) contraste.push(`${(e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)} ${razao.toFixed(2)}`);
   }
   // Nome acessível: botão/link só com ícone precisa de aria-label (ou texto); campo precisa de <label> de verdade (ou aria-label).
   const semNome = [];
