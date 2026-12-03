@@ -16,7 +16,7 @@ const PARES = [
   [T.muted, T.bg, "texto secundário no fundo"], [T.muted, T.card, "texto secundário em cartão"], [T.muted, T.card2, "texto secundário em campo/aba"],
   [T.green, T.bg, "verde sobre o fundo (links, valores)"], [T.green, T.card, "verde em cartão"], [T.green, T.card2, "verde em campo"],
   [T.danger, T.bg, "erro no fundo"], [T.danger, T.card, "erro em cartão"], [T.danger, T.card2, "erro em campo"],
-  [T["on-green"], T.green, "botão principal e aba ativa"], ["#c9f7dd", T["green-dark"], "botão feito / selo ok"],
+  [T["on-green"], T.green, "botão principal e aba ativa"], [T["on-green"], T.green, "botão Salvar da carga (.btn, normal)"], ["#c9f7dd", T["green-dark"], "botão feito / selo ok"],
   ["#ffe08a", "#5a4300", "selo de aviso"], ["#ffb4b4", "#4a1414", "selo de erro"], ["#ffe08a", "#3a2f00", "aviso do PAR-Q"],
   ["#ffd0d0", "#4a1414", "caixa de erro do admin"], ["#ffe9b8", "#4a3a14", "aviso de saúde no suporte"], ["#cfcfcf", T.bg, "aba inativa da barra"],
   ["#111111", "#e8e8e8", "aviso (toast)"], ["#ffffff", "#c62828", "contador do admin"],
@@ -28,4 +28,7 @@ test("o contraste das cores de texto do app é de pelo menos 4,5:1", () => {
 test("a função de contraste confere com valores conhecidos (preto e branco 21:1; #767676 sobre branco 4,54:1)", () => {
   assert.ok(Math.abs(razao("#000000", "#ffffff") - 21) < 0.01);
   assert.ok(Math.abs(razao("#767676", "#ffffff") - 4.54) < 0.01);
+});
+test("o botão Salvar da carga é um .btn: nenhuma regra .load button pinta o fundo dele de cinza", () => {
+  assert.doesNotMatch(css, /\.load button\s*[,{]/, "use .load button:not(.btn) nos − e +");
 });

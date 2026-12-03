@@ -158,7 +158,9 @@ svg.i { width: 22px; height: 22px; fill: currentColor; }
 .tools button { flex: 1; background: var(--card2); border-radius: 8px; padding: 10px 4px; font-size: 11px; }
 .tools button svg { display: block; margin: 0 auto 4px; color: var(--green); }
 .load { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
-.load button { width: 40px; height: 40px; border-radius: 50%; background: var(--card2); font-size: 20px; }
+.load button:not(.btn) { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--card2); font-size: 20px; }
+/* Salvar é o botão primário (.btn): sem isto, a regra acima o pintava com o fundo cinza dos − e + e a letra verde-escura ficava ilegível. */
+.load .btn { flex: none; width: auto; padding: 0 16px; font-size: 13px; }
 .load input { width: 90px; height: 40px; text-align: center; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
 .bottom { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); z-index: 6; }
 .rest { display: flex; align-items: center; gap: 12px; background: var(--card2); border: 1px solid var(--green-dark); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
@@ -439,7 +441,7 @@ button.link { background: none; border: 0; padding: 8px 4px; min-height: 44px; c
 .seg button { min-height: 44px; min-width: 44px; padding: 4px 14px; }
 .sets button { min-height: 44px; min-width: 44px; }
 .tools button { min-height: 44px; }
-.load button { width: 44px; height: 44px; }
+.load button:not(.btn) { width: 44px; height: 44px; }
 .load input { height: 44px; }
 .rest button { min-height: 44px; min-width: 44px; }
 .btn-sec, .btn-perigo { min-height: 44px; }

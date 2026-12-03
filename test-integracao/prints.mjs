@@ -75,6 +75,12 @@ const abrirRecorte = (w, h, orient = 1, altura = 0) => async (pg) => {
   if (+d.largura !== L || +d.altura !== A) { console.error(`recorte: foto ${d.largura}x${d.altura}, esperado ${L}x${A} (EXIF ${orient})`); process.exit(1); }
 };
 
+// Treino em andamento com o campo de carga aberto (−, +, Salvar); altura > 0 = teclado do celular aberto (tela curta), com o campo focado como o toque faria.
+const editarCarga = (altura = 0) => async (pg) => {
+  if (altura) await pg.setViewportSize({ width: pg.viewportSize().width, height: altura });
+  await pg.click("#go"); await pg.click("[data-open=\"0\"]"); await pg.click("[data-edit]"); await pg.waitForSelector("#kg"); await pg.focus("#kg");
+};
+
 // Telas do 2º fator do admin: cada passo usa um admin novo (a ativação só acontece uma vez por conta).
 let nAdm = 0;
 const novoAdmin = async (ativado) => {
@@ -111,6 +117,7 @@ const TELAS = [
   ["termo", ana, "#/termo"], ["suporte", ana, "#/suporte"], ["perfil-novo", bia, "#/perfil"], ["pagamento", bia, "#/pagamento/PEX1"],
   ["perfil-recorte", ana, "#/perfil", abrirRecorte(1200, 800)], ["perfil-recorte-retrato-exif", ana, "#/perfil", abrirRecorte(4000, 3000, 6)],
   ["perfil-recorte-teclado", ana, "#/perfil", abrirRecorte(1200, 800, 1, 360)], // altura de 360 px: o teclado do celular tomou o resto da tela
+  ["treino-carga", ana, "#/treino/A", editarCarga()], ["treino-carga-teclado", ana, "#/treino/A", editarCarga(360)],
   ["admin-usuarios", adm, "#/admin"], ["admin-usuario", adm, "#/admin/ana%40exemplo.com"], ["admin-pedidos", adm, "#/admin/pedidos"],
   ["admin-suporte", adm, "#/admin/suporte"],
   ["2fa-ativar", null, "", senhaCerta(false)],
@@ -154,7 +161,7 @@ const medir = () => {
   }
   // Com o recorte da foto aberto, os botões têm de estar inteiros na parte visível da tela (sem rolar): vale para o teclado do celular aberto.
   const cortados = [];
-  for (const e of document.querySelectorAll(".recorte button, .recorte-palco")) { const r = e.getBoundingClientRect(); if (r.bottom > innerHeight + 0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.left < -0.5) cortados.push(`${e.id} (${Math.round(r.top)}-${Math.round(r.bottom)} de ${innerHeight})`); }
+  for (const e of document.querySelectorAll(".recorte button, .recorte-palco, .load button, .load input")) { const r = e.getBoundingClientRect(); if (r.bottom > innerHeight + 0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.left < -0.5) cortados.push(`${e.id} (${Math.round(r.top)}-${Math.round(r.bottom)} de ${innerHeight})`); }
   const out = { semNome, cortados, contraste, rolagemH: document.documentElement.scrollWidth > innerWidth ? document.documentElement.scrollWidth : 0, alvos: [], transborda: [], atrasDaBarra: [] };
   const nome = (e) => (e.getAttribute("aria-label") || e.textContent || e.id || e.tagName).trim().replace(/\s+/g, " ").slice(0, 40);
   const nav = document.querySelector("nav.tabbar, .tabbar, nav");
@@ -194,7 +201,8 @@ async function foto(nome, conta, hash, passo, largura) {
   await pg.goto(BASE + hash); await pg.waitForLoadState("networkidle"); await pg.waitForTimeout(300);
   if (passo) { await passo(pg); await pg.waitForLoadState("networkidle"); await pg.waitForTimeout(300); }
   const m = await pg.evaluate(medir);
-  if (!process.env.PRINTS_SEM_FOTO) await pg.screenshot({ path: join(SAIDA, `${nome}-${largura}.png`), fullPage: true });
+  if (nome.startsWith("treino-carga")) await pg.evaluate(() => document.getElementById("kg").scrollIntoView({ block: "center" })); // a medição volta ao topo
+  if (!process.env.PRINTS_SEM_FOTO) await pg.screenshot({ path: join(SAIDA, `${nome}-${largura}.png`), fullPage: !nome.startsWith("treino-carga") }); // na carga, só a janela (a barra fixa cobriria a linha na página inteira)
   // Teclado: Tab por tudo o que recebe foco; cada elemento precisa mostrar um indicador (contorno ou sombra; no caso de campo
   // escondido com opção desenhada ao lado, o irmão ou o label).
   if (largura === 375) {

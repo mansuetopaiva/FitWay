@@ -747,7 +747,7 @@
               <button data-kg="-1" aria-label="Diminuir 1 kg">−</button>
               <input id="kg" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="${carga(t, i)}" aria-label="Carga em kg">
               <button data-kg="1" aria-label="Aumentar 1 kg">+</button>
-              <button data-kg="ok" class="btn" style="width:auto;padding:0 16px;height:40px;border-radius:20px;font-size:13px">Salvar</button>
+              <button data-kg="ok" class="btn">Salvar</button>
             </div>` : `<div class="tools"><button data-edit="${i}">${icon("edit")}Editar carga</button></div>`}
         </div>`;
       }
